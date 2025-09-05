@@ -51,7 +51,18 @@
   .car-type-card:hover {
     transform: scale(1.05);
   }
+  #viewforrent {
+    border-color: #8dc73f;
+    color: #8dc73f; /* Optional: match text color to border initially */
+    background-color: transparent;
+    transition: all 0.3s ease;
+    font-weight: bold;
+  }
   
+  #viewforrent:hover {
+    background-color: #8dc73f;
+    color: white;
+  }
   @keyframes scrollLeft {
     0% {
       transform: translateX(0%);

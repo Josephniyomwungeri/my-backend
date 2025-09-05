@@ -1,0 +1,29 @@
+.press-card {
+    transition: transform 0.2s ease;
+    cursor: pointer;
+    
+  }
+  .press-card:hover {
+    transform: translateY(-5px);
+  }
+  
+  /* Disable scroll when modal is open */
+  body.modal-open {
+    overflow: hidden;
+  }
+  #newss{
+    padding: 10px;
+  }
+  .highlighted-section {
+    color: #007bff; /* Change color to make it stand out */
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .highlighted-section i {
+    margin-right: 8px;
+  }
+  
+  

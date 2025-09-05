@@ -1,0 +1,167 @@
+/* TrackBookings.css */
+.track-booking-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px;
+    background-color: #eeecec;
+    padding: 40px 0;
+    width: 100%;
+    max-width: 100%; /* Increase the max-width */
+    margin: 0 auto; /* Center the container horizontally */
+  }
+  
+  .track-booking-form {
+    background-color: #eeecec;
+    padding: 40px;
+    width: 100%;
+    max-width: 800px; /* Increase the max-width */
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  
+  .header {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  
+  .form-description {
+    font-size: 1rem;
+    color: #555;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .form-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .input-label {
+    font-size: 1rem;
+    color: #333;
+    margin-bottom: 8px;
+  }
+  
+  .input-field {
+    padding: 12px;
+    width: 100%;
+    max-width: 500px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    background-color: #f9f9f9;
+    box-sizing: border-box;
+  }
+  
+  .submit-button {
+    padding: 12px 24px;
+    background-color: #8dc73f;
+    color: white;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 500px;
+  }
+  
+  .submit-button:hover {
+    background-color: #7cb134;
+  }
+  
+  .error-message {
+    color: red;
+    font-size: 1rem;
+    text-align: center;
+    margin-top: 10px;
+  }
+  
+  .booking-details {
+    margin-top: 30px;
+    background-color: #fff;
+    padding: 20px;
+    width: 100%;
+    max-width: 800px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .details-header {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+  }
+  
+  .details-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    color: #333;
+  }
+  
+  .details-row strong {
+    font-weight: bold;
+  }
+  
+  .details-row span {
+    color: #555;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .header {
+      font-size: 1.8rem;
+    }
+  
+    .form-container {
+      max-width: 90%;
+    }
+  
+    .input-field {
+      font-size: 0.9rem;
+      padding: 10px;
+    }
+  
+    .submit-button {
+      font-size: 1rem;
+      padding: 10px 20px;
+    }
+  
+    .booking-details {
+      font-size: 0.9rem;
+      padding: 15px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .header {
+      font-size: 1.5rem;
+    }
+  
+    .input-field {
+      font-size: 0.8rem;
+      padding: 8px;
+    }
+  
+    .submit-button {
+      font-size: 0.9rem;
+      padding: 8px 16px;
+    }
+  
+    .booking-details {
+      font-size: 0.8rem;
+      padding: 10px;
+    }
+  }
+  

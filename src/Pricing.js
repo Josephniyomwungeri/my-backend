@@ -86,7 +86,7 @@ const styles = {
     color: "#111",
     margin: 0,
     padding: 0,
-    marginTop:200,
+    marginTop:50,
   },
   tagline: {
     marginTop: 30,

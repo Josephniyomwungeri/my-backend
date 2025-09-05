@@ -1,0 +1,64 @@
+.passenger-bookings-page {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f7f9fb;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+    margin-top: -400px;
+    margin-left: 260px;
+    width: 1000px;
+  }
+  .bookings-table th,
+.bookings-table td {
+  padding: 0.3rem 0.5rem !important; /* Override Bootstrap padding */
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.bookings-table th:nth-child(1),
+.bookings-table td:nth-child(1) {
+  width: 1px;
+}
+
+.bookings-table th:nth-child(2),
+.bookings-table td:nth-child(2),
+.bookings-table th:nth-child(3),
+.bookings-table td:nth-child(3) {
+  width: 90px;
+}
+
+.bookings-table th:nth-child(4),
+.bookings-table td:nth-child(4) {
+  width: 40px;
+}
+
+.bookings-table th:nth-child(5),
+.bookings-table td:nth-child(5) {
+  width: 100px;
+}
+
+.bookings-table th:nth-child(6),
+.bookings-table td:nth-child(6) {
+  width: 70px;
+}
+
+.bookings-table th:nth-child(7),
+.bookings-table td:nth-child(7) {
+  width: 110px;
+}
+
+@media (max-width: 576px) {
+  .bookings-table th,
+  .bookings-table td {
+    padding: 0.2rem 0.3rem !important;
+    font-size: 0.8rem;
+  }
+}
+
+  
+  .table-responsive {
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    border-radius: 8px;
+    background-color: #fff;
+    padding: 1rem;
+  }
+  

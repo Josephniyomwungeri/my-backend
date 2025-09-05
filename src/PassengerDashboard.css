@@ -1,0 +1,71 @@
+/* Sidebar default - desktop */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100vh;
+  background-color: #046333;
+  color: white;
+  overflow-y: auto;
+  z-index: 1050;
+  transition: transform 0.3s ease;
+}
+
+/* Sidebar hidden - used on mobile/tablet */
+.sidebar-hidden {
+  transform: translateX(-100%);
+  width: 260px; /* keep width for smooth sliding */
+}
+
+/* Sidebar visible override */
+.sidebar-visible {
+  transform: translateX(0);
+}
+
+/* Main content margin - desktop */
+.flex-grow-1 {
+  margin-left: 260px; /* sidebar width */
+  transition: margin-left 0.3s ease;
+}
+
+/* When sidebar hidden on desktop (optional) */
+/* .sidebar-hidden + .flex-grow-1 {
+  margin-left: 0;
+} */
+
+/* Mobile and tablet breakpoint */
+@media (max-width: 767.98px) {
+  .sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #046333;
+    color: white;
+    overflow-y: auto;
+    z-index: 1100;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.4);
+  }
+
+  .flex-grow-1 {
+    margin-left: 0 !important;
+  }
+}
+
+/* Button styling to remove default btn styles for hamburger & close */
+.btn-link {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+
+/* Dropdown hover fix for mobile (optional) */
+@media (hover: none) {
+  .dropdown:hover .dropdown-menu {
+    display: none;
+  }
+}

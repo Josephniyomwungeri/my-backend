@@ -1,0 +1,10 @@
+#admanagement {
+	margin-left: 300px;       /* sidebar width */
+	margin-top: -460px;  
+
+	width: calc(100% - 300px);
+	box-sizing: border-box;
+	/* Add padding if you want some spacing inside */
+	padding-left: 1px;
+	
+  }

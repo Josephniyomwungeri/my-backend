@@ -16,7 +16,7 @@ const GoogleTranslate = () => {
       new window.google.translate.TranslateElement(
         {
           pageLanguage: "en",
-          includedLanguages: "en,fr,es,de,it,zh-CN,ar,hi,ru", // Add more languages as needed
+          includedLanguages: "en,fr,ar,sw", // Add more languages as needed
           layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
         },
         "google_translate_element"

@@ -2,9 +2,16 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
   
-  .profile-card {
+  .profile-cardp {
     background-color: #fff;
     
+  }
+  #formmodal{
+         margin-left: 130px;
+         
+  }
+  #dev{
+    margin-top: 397px;
   }
   
   .profile-img {
@@ -13,16 +20,16 @@
     object-fit: cover;
   }
   
-  .card h6 {
+  .cardp h6 {
     font-weight: 600;
   }
   
-  .card-body p {
+  .card-bodyp p {
     margin-bottom: 0.5rem;
   }
  
-  .profile-card{
+  .profile-cardp{
     width: 800px;
-    margin-left:-430px;
-    margin-top: 50px;
+    margin-left:40px;
+    margin-top: -500px;
   }

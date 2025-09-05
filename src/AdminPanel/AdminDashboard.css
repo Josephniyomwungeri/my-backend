@@ -1,77 +1,143 @@
-/* .text-pink {
-    
-    font-size: 20px;
-    font-family: Arial, Helvetica, sans-serif;
-    
-  }
-  .border-pink {
-    border-color: #8dc73f !important;
-  }
-  .bg-pink-light {
-    background-color: #8dc73f !important;
-  }
-  
-  .sidebar:hover {
-    color: rgb(248, 249, 251);
-  } */
-  
-  .nav1 {
-    height: 100%;
-    width: 250px;
-  }
-  body.hide-footer footer {
-    display: none !important;
-  }
-  #admin-logo-img{
-    width:130px ;
-    height: 80px;
-    margin-left: 35px;
-  }
-  .text-white {
-    color: #ffffff !important;
-  }
-  
-  .bg-white-light {
-    background-color: rgba(243, 234, 234, 0.15) ;
-  }
-  #adm{
-    position: fixed;
-    z-index: 1000;
-  }
- 
-  .sidebar {
-    background-color: #046333;
-    color: white;
-    width: 260px;
-    height: 700px; /* Full height */
-   
-    top: 0;
-    left: 0;
-    overflow-y: auto; /* Scroll inside sidebar if needed */
-   
-    z-index: 1000; /* Keep it above main content */
-  }
-  
-  .sidebar-hidden {
-    width: 0 !important;
-    overflow: hidden;
-  }
-  
-  
-  .hide-footer footer {
-    display: none;
-  }
-  
-  
-  
-  .text-secondary {
-    color: #faf6f6;
-    font-size: 20px;
-  }
-  
-  /* You can override link hover to be white too */
-  a:hover {
-    color: white !important;
-    text-decoration: none;
-  }
- 
+/* General Text & Borders */
+.text-pink {
+  font-size: 20px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.border-pink {
+  border-color: #8dc73f !important;
+}
+.bg-pink-light {
+  background-color: #8dc73f !important;
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed; /* Fixed position */
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100vh; /* Full viewport height */
+  background-color: #046333;
+  color: white;
+  overflow-y: auto; /* Scroll inside sidebar if needed */
+  z-index: 1000; /* Keep above main content */
+  transition: width 0.3s ease;
+}
+
+.sidebar-hidden {
+  width: 0 !important;
+  overflow: hidden;
+}
+
+/* Sidebar header/logo */
+#admin-logo-img {
+  width: 130px;
+  height: 80px;
+  margin-left: 35px;
+}
+
+/* Sidebar links */
+.nav1 {
+  height: 100%;
+  width: 250px;
+}
+.sidebar-header {
+  font-weight: bold;
+  font-size: 1.5rem;
+  padding: 1rem;
+  color: white;
+}
+.nav a {
+  color: #faf6f6;
+  font-size: 18px;
+  text-decoration: none;
+}
+.nav a:hover {
+  color: white !important;
+  text-decoration: none;
+}
+.text-white {
+  color: #ffffff !important;
+}
+.text-secondary {
+  color: #faf6f6;
+  font-size: 20px;
+}
+.bg-white-light {
+  background-color: rgba(243, 234, 234, 0.15);
+}
+
+/* Hide footer globally if needed */
+body.hide-footer footer {
+  display: none !important;
+}
+
+/* Main content area adjustment when sidebar is present/hidden */
+.flex-grow-1 {
+  margin-left: 260px; /* same as sidebar width */
+  transition: margin-left 0.3s ease;
+}
+.sidebar-hidden + .flex-grow-1 {
+  margin-left: 0;
+}
+
+/* Admin avatar & header */
+.d-flex.align-items-center img {
+  width: 32px;
+  height: 32px;
+}
+input.form-control {
+  width: 220px;
+}
+
+/* Cards */
+.p-3.rounded.shadow-sm {
+  border-radius: 0.5rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+.stat-card h6,
+.stat-card h4 {
+  margin: 0;
+}
+.social-card h6 {
+  margin: 0.25rem 0;
+}
+
+/* Admin table */
+.table-responsive {
+  overflow-x: auto;
+}
+.table-dark th {
+  background-color: #343a40;
+  color: white;
+}
+
+/* Scrollbar styling for sidebar */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+/* Optional hover effect for sidebar links */
+.sidebar:hover {
+  color: rgb(248, 249, 251);
+}
+
+/* Menu toggle icon */
+.fs-4 {
+  font-size: 1.25rem !important;
+  cursor: pointer;
+}
+#maincontent{
+  background-color: #f0f3ec;
+  height: 50px;
+}
+
+/* Show dropdown on hover */
+.dropdown:hover .dropdown-menu {
+  display: block;
+  margin-top: 0; /* prevent jumping */
+}

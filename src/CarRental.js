@@ -1,188 +1,301 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios'; // Import axios
 import Header from './Header';
-import { FaCarSide, FaCogs, FaChair, FaSearch, FaFilter } from 'react-icons/fa';
+import { FaCogs, FaGasPump, FaTags, FaFilter, FaSearch, FaUsers } from 'react-icons/fa';
 import { MdDirectionsCar, MdPeople } from 'react-icons/md';
-import "./CarRental.css";
-import { useParams } from 'react-router-dom';
-
-// Car data
-const carData = [
-  { id: 1, type: 'SUV', brand: 'SUV', name: 'SUV', seat: '4 People', transmission: 'Automatic', image: 'suv.jpg' },
-  { id: 2, type: 'Land Cruiser', brand: 'Land Cruiser', name: 'Land Cruiser', seat: '6 People', transmission: 'Manual', image: 'landCruser.jpg' },
-  { id: 3, type: 'Mitsubish', brand: 'Mitsubish', name: 'Mitsubish', seat: '5 People', transmission: 'Manual', image: 'mitsubish.jpg' },
-  { id: 4, type: 'Sedan', brand: 'Sedan', name: 'Sedan', seat: '5 People', transmission: 'Manual', image: 'sedan.jpg' },
-  { id: 5, type: 'Bmw', brand: 'Bmw', name: 'Bmw-competition', seat: '4 People', transmission: 'Manual', image: 'bmw-competition.jpg' },
-  { id: 6, type: 'Bmw', brand: 'Bmw', name: 'Bmw', seat: '4 People', transmission: 'Manual', image: 'bmwcar.jpg' },
-  { id: 7, type: 'Light Commercial', brand: 'CHANGAN', name: 'TRUCK-Double Cab', seat: '5 People', transmission: 'Manual', image: 'truck.jpg' },
-  { id: 8, type: 'Land Cruiser', brand: 'Land Cruiser', name: 'Toyota Land Cruiser', seat: '8 People', transmission: 'Manual', image: 'toyota-landcruser.jpg' },
-  { id: 9, type: 'Sedan', brand: 'Sedan', name: 'Sedan', seat: '5 People', transmission: 'Manual', image: 'sedan2.jpg' },
-  { id: 10, type: 'Mitsubish', brand: 'Mitsubish', name: 'Mitsubish Pajero', seat: '8 People', transmission: 'Manual', image: 'mitsubish pajero sprot.jpg' },
-  { id: 11, type: 'Nisan', brand: 'Nisan', name: 'Nisan-Turbo', seat: '4 People', transmission: 'Manual', image: 'nisan-turbo.jpg' },
-  { id: 12, type: 'Nisan', brand: 'Nisan', name: 'Nisan-Fiyat 2024', seat: '4 People', transmission: 'Manual', image: 'nisan fiyat listesi nisan 2024.jpg' },
-];
-
-// Extract unique values
-const extractUnique = (arr, key) => ['All Types', ...Array.from(new Set(arr.map(item => item[key])))];
-
-// Helper to capitalize first letter only
-const capitalize = str => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+import { Modal, Button, Carousel } from 'react-bootstrap';
+import { useLocation } from 'react-router-dom';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import './CarRental.css';
+import BookingForm from "./BookingForm";
 
 const CarRental = () => {
-  const { type } = useParams();
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const typeParam = params.get("type");
+  const seatsParam = params.get("seats");
+  const brandParam = params.get("brand");
 
-  const [selectedType, setSelectedType] = useState(type ? capitalize(type) : 'All Types');
-  const [selectedBrand, setSelectedBrand] = useState('All Types');
+  const [selectedCarForBooking, setSelectedCarForBooking] = useState(null);
+  
+
+  const [showBookingModal, setShowBookingModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedBrand, setSelectedBrand] = useState(brandParam ? brandParam : 'All Types');
+
+  const [selectedType, setSelectedType] = useState(typeParam ? typeParam : 'All Types');
   const [currentPage, setCurrentPage] = useState(1);
-  const carsPerPage = 8;
+  const [selectedCar, setSelectedCar] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [paused, setPaused] = useState([]);
+  const [currentIndexes, setCurrentIndexes] = useState([]);
+  const [cars, setCars] = useState([]); // state to store car data from backend
+  const [loading, setLoading] = useState(true); // state to manage loading status
 
-  const allTypes = extractUnique(carData, 'type');
-  const allBrands = extractUnique(carData, 'brand');
+  const carsPerPage = 3;
 
-  // Update selectedType if URL param changes
+  // Fetch car data from backend on component mount
   useEffect(() => {
-    if (type) {
-      setSelectedType(capitalize(type));
-      setCurrentPage(1);
-    }
-  }, [type]);
+    axios.get('http://localhost:3001/cars')
+      .then(response => {
+        setCars(response.data);  // Set cars from API response
+        setLoading(false); // Set loading to false once data is fetched
+        setPaused(Array(response.data.length).fill(false)); // Initialize paused array for auto-image cycling
+        setCurrentIndexes(response.data.map(() => 0)); // Initialize image indexes
+      })
+      .catch(error => {
+        console.error('Error fetching car data:', error);
+        setLoading(false);
+      });
+  }, []);
 
-  const filteredCars = carData.filter(car => {
-    const matchType = selectedType === 'All Types' || car.type === selectedType;
-    const matchBrand = selectedBrand === 'All Types' || car.brand === selectedBrand;
+  // Helper function to extract unique values (Brands, Types)
+  const extractUnique = (arr, key) => ['All Types', ...Array.from(new Set(arr.map(item => item[key])))];
 
-    const searchLower = searchTerm.toLowerCase();
-    const matchesSearch =
-      car.name.toLowerCase().includes(searchLower) ||
-      car.brand.toLowerCase().includes(searchLower) ||
-      car.type.toLowerCase().includes(searchLower) ||
-      (car.seat && car.seat.toLowerCase().includes(searchLower));
+  const allBrands = extractUnique(cars, 'brand');
+  const allTypes = extractUnique(cars, 'type');
 
-    return matchType && matchBrand && (!searchTerm || matchesSearch);
+  // Auto image cycling for cards
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndexes(prev =>
+        prev.map((idx, i) =>
+          paused[i] ? idx : (idx + 1) % (cars[i]?.images?.length || 1)
+        )
+      );
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [paused]);
+
+  const filteredCars = cars.filter(car => {
+    const matchesSearch = car.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesBrand = selectedBrand === 'All Types' || car.brand === selectedBrand;
+    const matchesType = selectedType === 'All Types' || car.type === selectedType;
+    const matchesSeats = seatsParam ? String(car.seats) === seatsParam : true;
+  
+    return matchesSearch && matchesBrand && matchesType && matchesSeats;
   });
+  
 
-  const indexOfLastCar = currentPage * carsPerPage;
-  const indexOfFirstCar = indexOfLastCar - carsPerPage;
-  const currentCars = filteredCars.slice(indexOfFirstCar, indexOfLastCar);
+  // Pagination
   const totalPages = Math.ceil(filteredCars.length / carsPerPage);
+  const startIndex = (currentPage - 1) * carsPerPage;
+  const currentCars = filteredCars.slice(startIndex, startIndex + carsPerPage);
+
+  // Hover handlers to pause image cycling
+  const handleMouseEnter = (index) => {
+    setPaused(prev => {
+      const copy = [...prev];
+      copy[index] = true;
+      return copy;
+    });
+  };
+
+  const handleMouseLeave = (index) => {
+    setPaused(prev => {
+      const copy = [...prev];
+      copy[index] = false;
+      return copy;
+    });
+  };
+
+  // Modal handlers
+  const handleRent = (car) => {
+    setSelectedCar(car);
+    setShowModal(true);
+  };
+
+  const handleClose = () => {
+    setShowModal(false);
+    setSelectedCar(null);
+  };
+
+  const handleRentNow = (car) => {
+    setSelectedCarForBooking(car);
+    setShowBookingModal(true);
+    handleClose(); // Close the car details modal
+  };
 
   return (
     <>
       <Header />
-      <div style={{ display: 'flex', padding: '20px', fontFamily: 'Arial, Helvetica, sans-serif', marginTop: 170 }}>
-        {/* Sidebar */}
-        <div style={{ width: '250px', marginRight: '30px', fontSize: 20 }}>
-          <h3><FaCarSide style={{ marginRight: '8px' }} />CAR TYPES</h3>
-          {allTypes.map(type => (
-            <div key={type}>
-              <input
-                type="radio"
-                name="type"
-                checked={selectedType === type}
-                onChange={() => {
-                  setSelectedType(type);
-                  setCurrentPage(1);
-                }}
-              />
-              <label style={{ marginLeft: '8px' }}><FaCarSide style={{ marginRight: '4px' }} />{type}</label>
-            </div>
-          ))}
 
-          <h3 style={{ marginTop: '30px' }}><FaFilter style={{ marginRight: '8px' }} />CAR BRANDS</h3>
-          {allBrands.map(brand => (
-            <div key={brand}>
-              <input
-                type="radio"
-                name="brand"
-                checked={selectedBrand === brand}
-                onChange={() => {
-                  setSelectedBrand(brand);
-                  setCurrentPage(1);
-                }}
-              />
-              <label style={{ marginLeft: '8px' }}><FaFilter style={{ marginRight: '4px' }} />{brand}</label>
-            </div>
-          ))}
+      <div className="container my-5" style={{backgroundColor:"#eeecec"}}>
+
+        {/* Search */}
+        <div className="mb-4 d-flex justify-content-center" style={{ marginTop: -11 }}>
+          <div style={{ position: 'absolute', width: '50%', left: '500px' }}>
+            <FaSearch style={{ position: 'absolute', top: '10px', left: '12px', fontSize: '20px', color: '#aaa' }} />
+            <input
+              type="text"
+              placeholder="Search by car title..."
+              className="form-control ps-5"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+              style={{ width: 500 }} />
+          </div>
         </div>
 
-        {/* Main Content */}
-        <div style={{ flex: 1 }}>
-          {/* Search Input */}
-          <div style={{ marginBottom: '20px', textAlign: 'center' }}>
-            <div style={{ position: 'relative', display: 'inline-block', width: '600px' }}>
-              <FaSearch style={{ position: 'absolute', top: '12px', left: '12px', fontSize: '20px', color: '#aaa' }} />
-              <input
-                type="text"
-                placeholder="Search by name, brand, type, or seats"
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  setCurrentPage(1);
-                }}
-                style={{
-                  padding: '10px 10px 10px 40px',
-                  width: '100%',
-                  fontSize: 20,
-                  textAlign: "left",
-                  borderRadius: '8px',
-                  border: '1px solid #ccc'
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Car Cards */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '20px'
-            }}
-          >
-            {currentCars.map(car => (
-              <div key={`${car.id}-${car.name}`} style={{ border: '1px solid #ddd', padding: '16px', borderRadius: '8px' }}>
-                <h4><MdDirectionsCar style={{ marginRight: '8px' }} />{car.name}</h4>
-                <img
-                  src={`/${car.image}`}
-                  alt={car.name}
-                  style={{ width: '100%', height: '150px', objectFit: 'cover' }}
-                />
-                <p><FaCarSide style={{ marginRight: '8px' }} /><strong>Type:</strong> {car.type}</p>
-                <p><FaFilter style={{ marginRight: '8px' }} /><strong>Brand:</strong> {car.brand}</p>
-                {car.seat && <p><MdPeople style={{ marginRight: '8px' }} /><strong>Seats:</strong> {car.seat}</p>}
-                <p><FaCogs style={{ marginRight: '8px' }} /><strong>Transmission:</strong> {car.transmission}</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px' }}>
-                  <button style={{ backgroundColor: '#8dc73f', color: '#fff', border: 'none', padding: '8px 12px', cursor: 'pointer', borderRadius: '4px', fontWeight: "bold", marginLeft: 50, width: 100 }}>Rent</button>
+        {/* Sidebar for Brand and Type Selection */}
+        <div className="row">
+          <div className="col-md-3">
+            <div className="mb-4">
+              <h5><FaFilter className="me-2" />Filter by Brand</h5>
+              {allBrands.map(brand => (
+                <div key={brand} className="form-check">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="brandFilter"
+                    id={`brand-${brand}`}
+                    checked={selectedBrand === brand}
+                    onChange={() => {
+                      setSelectedBrand(brand);
+                      setCurrentPage(1);
+                    }}
+                  />
+                  <label className="form-check-label" htmlFor={`brand-${brand}`}>
+                    {brand}
+                  </label>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          {/* No results */}
-          {currentCars.length === 0 && <p style={{ textAlign: 'center', marginTop: '20px' }}>No cars match the selected filters.</p>}
+          {/* Cars Grid */}
+          <div className="col-md-9" style={{ padding: 30 }}>
+            <div className="row">
+              {loading ? (
+                <div className="text-center fs-5 text-muted">Loading cars...</div>
+              ) : (
+                currentCars.length > 0 ? (
+                  currentCars.map((car, idx) => {
+                    const originalIndex = cars.findIndex(c => c.id === car.id);
+                    const currentImageIndex = currentIndexes[originalIndex] || 0;
 
-          {/* Pagination */}
-          <div style={{ marginTop: '30px', textAlign: 'center' }}>
-            {Array.from({ length: totalPages }, (_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentPage(i + 1)}
-                style={{
-                  margin: '0 5px',
-                  padding: '8px 12px',
-                  backgroundColor: currentPage === i + 1 ? '#8dc73f' : '#f0f0f0',
-                  color: currentPage === i + 1 ? '#fff' : '#000',
-                  border: '1px solid #ccc',
-                  cursor: 'pointer',
-                  borderRadius: '4px'
-                }}
-              >
-                {i + 1}
-              </button>
-            ))}
+                    return (
+                      <div
+                      key={car.id}
+                      className="col-lg-4 col-md-6 mb-4"
+                      onMouseEnter={() => handleMouseEnter(originalIndex)}
+                      onMouseLeave={() => handleMouseLeave(originalIndex)}
+                    >
+                      <div className="card h-100 shadow-sm">
+                        <img
+                          src={car.images[currentImageIndex]}
+                          className="card-img-top"
+                          alt={car.title}
+                          style={{ height: '200px', objectFit: 'cover' }}
+                        />
+                        <div className="card-body">
+                          <h5 className="card-title fw-bold">{car.title}</h5>
+                          <p className="card-text mb-1">
+                            <FaTags /> {car.price} RWF / day
+                          </p>
+                          <div className="card-text mb-2">
+                            <span>
+                              <MdPeople /> {car.seats} seats &nbsp;
+                            </span><br></br>
+                            <span>
+                              <FaCogs /> {car.transmission} &nbsp;
+                            </span><br></br>
+                            <span>
+                              <FaGasPump /> {car.fuel} {car.fueltype}
+                            </span>
+                          </div>
+                          <Button className="w-100" id="viewforrent" onClick={() => handleRent(car)}>
+                            View For Rent
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    );
+                  })
+                ) : (
+                  <div className="text-center fs-5 text-muted">No cars found matching your criteria.</div>
+                )
+              )}
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <nav aria-label="Car pagination">
+                <ul className="pagination justify-content-center">
+                  <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+                    <button className="page-link" onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}>
+                      Previous
+                    </button>
+                  </li>
+                  {[...Array(totalPages)].map((_, i) => (
+                    <li key={i + 1} className={`page-item ${currentPage === i + 1 ? 'active' : ''}`}>
+                      <button className="page-link" onClick={() => setCurrentPage(i + 1)}>
+                        {i + 1}
+                      </button>
+                    </li>
+                  ))}
+                  <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+                    <button className="page-link" onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}>
+                      Next
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            )}
           </div>
-
         </div>
+
+        {/* Modal for Rent Now */}
+        <Modal show={showModal} onHide={handleClose}>
+          <Modal.Header closeButton>
+            <Modal.Title>{selectedCar?.title}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Carousel>
+              {selectedCar?.images.map((img, index) => (
+                <Carousel.Item key={index}>
+                  <img
+                    className="d-block w-100"
+                    src={img}
+                    alt={`${selectedCar.title} slide ${index + 1}`}
+                    style={{ maxHeight: '400px', objectFit: 'cover' }}
+                  />
+                </Carousel.Item>
+              ))}
+            </Carousel>
+            <p className="mt-3">
+              Price: {selectedCar?.price},000 RWF / day<br />
+              Seats: {selectedCar?.seats}<br />
+              Transmission: {selectedCar?.transmission}<br />
+              Fuel: {selectedCar?.fuel} {selectedCar?.fueltype}
+            </p>
+            </Modal.Body>
+            <Modal.Footer>
+  <Button id='viewforrent' onClick={() => handleRentNow(selectedCar)}>Rent Now</Button>
+  <Button variant="secondary" onClick={handleClose}>Close</Button>
+</Modal.Footer>
+        </Modal>
+
+         {/* Booking Modal */}
+      {showBookingModal && (
+        <Modal
+          show={showBookingModal}
+          onHide={() => setShowBookingModal(false)}
+          size="lg"
+          centered
+        >
+          <Modal.Body style={{ padding: 0 }}>
+            <BookingForm 
+              selectedCar={selectedCarForBooking} 
+              onClose={() => setShowBookingModal(false)} 
+            />
+          </Modal.Body>
+        </Modal>
+      )}
+
       </div>
     </>
   );

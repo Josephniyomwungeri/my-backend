@@ -3,7 +3,9 @@
   color: white;
   font-family: Arial, sans-serif;
   font-size: 20px;
+  font-style: italic; /* Added for italic text */
 }
+
 
 .footer-content {
   display: flex;
@@ -47,15 +49,88 @@
   text-decoration: none;
   color: #a5cf4c;
 }
+.footer-section ul li a {
+  color: #ffffff; /* or your default color */
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-section ul li a:hover {
+  color: #8dc73f !important;
+}
+.footer-section p a:hover {
+  color: #8dc73f !important;
+}
+
+
+.tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.tooltip-wrapper a {
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.2rem; /* adjust icon size */
+}
+
+.tooltip-text {
+  visibility: hidden;
+  width: max-content;
+  background-color: #333;
+  color: #fff;
+  text-align: center;
+  margin-top: -10px;
+  border-radius: 4px;
+  position: absolute;
+  z-index: 10;
+  /* position above the icon */
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* .tooltip-text::after {
+  content: "";
+
+  position: absolute;
+  top: 80px; 
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #333 transparent transparent transparent;
+} */
+
+.tooltip-wrapper:hover .tooltip-text,
+.tooltip-wrapper:focus-within .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
 
 #footer-bottom {
-  background-color: #a5cf4c;
+  background-color: #8dc73f;
   color: #003300;
   /* text-align: center; */
   padding: 15px;
   margin-left: -1px;
 }
-.footer .social-icon {
+
+.social-footer{
+  margin-top: -45px;
+  margin-left: 800px;
+  font-size: 18px;
+  
+}
+.footer .social-icon a:hover {
+  background-color: #003300;
+  color: white;
   color: #fff;
   font-size: 18px;
   background: rgba(255, 255, 255, 0.05);
@@ -65,15 +140,6 @@
   align-items: center;
   justify-content: center;
   transition: background 0.3s;
-  
-}
-.social-footer{
-  margin-top: -50px;
-  margin-left: 1270px;
-}
-.footer .social-icon:hover {
-  background: #003300;
-  color: white;
 }
 
 .scroll-to-top {
@@ -93,10 +159,62 @@
   transition: background 0.3s;
 }
 
+
 .scroll-to-top:hover {
   background: #003300;
   color: #fff;
 }
+.fire-text {
+  font-size: 25px;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 5px;
+  font-weight: bold;
+  text-transform: uppercase;
+  position: relative;
+  animation: flicker 1.5s infinite alternate;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #ff8c00,
+    0 0 20px #ff8c00,
+    0 0 30px #ff0000,
+    0 0 40px #ff0000,
+    0 0 50px #ff0000,
+    0 0 60px #ff0000;
+}
+
+@keyframes flicker {
+  0%   { text-shadow: 0 0 5px #fff, 0 0 10px #ff8c00, 0 0 20px #ff8c00, 0 0 30px #ff0000; }
+  50%  { text-shadow: 0 0 10px #fff, 0 0 20px #ff8c00, 0 0 30px #ff4500, 0 0 40px #ff0000; }
+  100% { text-shadow: 0 0 5px #fff, 0 0 15px #ffa500, 0 0 25px #ff4500, 0 0 35px #ff0000; }
+}
+  
+
+.wame {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #05ee53;
+  border: none;
+  color: #f7f4f4;
+  font-size: 50px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  border-radius: 50px;
+  width: 50px;
+  height: 50px;
+  padding: 10px 15px;
+  z-index: 999;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: background 0.3s;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+
 #sub{
   margin-right: 0;
 }
@@ -120,4 +238,149 @@
   color: #003300;
  
 
+}
+
+/* Chatbot toggle button (next to scroll to top) */
+.chatbot-toggle {
+  position: fixed;
+  bottom: 20px;
+  right:140px;
+  background-color: #f2f4f6;
+  color: rgb(13, 3, 3);
+  border: none;
+  border-radius: 50px;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 15px;
+  font-size: 25px;
+  z-index: 999;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+/* Chatbot box */
+.chatbot-box {
+  position: fixed;
+  bottom: 110px;
+  right: 30px;
+  width: 90%;
+  max-width: 320px;
+  height: 70vh;
+  max-height: 480px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* For very small screens (like phones) */
+@media (max-width: 480px) {
+  .chatbot-box {
+    right: 5%;
+    left: 5%;
+    width: 90%;
+    bottom: 80px;
+    height: 65vh;
+  }
+}
+
+/* Chatbot header */
+.chatbot-header {
+  background-color: #8dc73f;
+  color: white;
+  padding: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Messages area */
+.chatbot-messages {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  background-color: #f8f9fa;
+}
+
+.chat-message {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  max-width: 80%;
+  font-size: 0.9rem;
+  word-wrap: break-word;
+}
+
+.chat-message.user {
+  background-color: #025e36;
+  align-self: flex-end;
+  color: white;
+}
+
+.chat-message.bot {
+  background-color: #8dc73f;
+  align-self: flex-start;
+  color: white;
+}
+
+/* Chat input */
+.chatbot-input {
+  display: flex;
+  border-top: 1px solid #767070;
+  flex-wrap: nowrap;
+}
+
+.chatbot-input input {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  font-size: 0.9rem;
+  outline: none;
+  min-width: 0;
+}
+
+.chatbot-input button {
+  background-color: #8dc73f;
+  color: white;
+  border: none;
+  padding: 0 16px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Close button */
+.chatbot-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  color: white;
+  cursor: pointer;
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.chatbot-close-btn:hover {
+  color: #333;
+}
+
+
+
+/* Adjust toggle button for small screens */
+@media (max-width: 480px) {
+  .chatbot-toggle {
+    right: 20px;
+    bottom: 20px;
+    font-size: 16px;
+    padding: 8px 12px;
+  }
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   FaTachometerAlt, FaUserCog, FaUsers, FaCar, FaEnvelope, FaFacebookF,
-  FaLinkedinIn, FaBullhorn, FaKey, FaSitemap, FaCogs, FaGoogle
+  FaLinkedinIn, FaBullhorn, FaKey, FaSitemap, FaCogs, FaGoogle,FaNewspaper,FaRegCalendarAlt
 } from 'react-icons/fa';
 import {
   BsPerson, BsBuilding, BsGearFill
@@ -19,17 +19,22 @@ import {
   Link
 } from "react-router-dom";
 import "./AdminDashboard.css";
+import { useNavigate } from 'react-router-dom';
+import axios from "axios";
+import GlobalSearch from "./GlobalSearch";
 
 const AdminDashboard = () => {
+  const navigate = useNavigate();
   const [adminOpen, setAdminOpen] = useState(false);
-  const [subAdminOpen, setSubAdminOpen] = useState(false);
-  const [passengerOpen, setPassengerOpen] = useState(false);
+  const [usersOpen, setusersOpen] = useState(false);
+  const [newsOpen, setnewsOpen] = useState(false);
+  // const [passengerOpen, setPassengerOpen] = useState(false);
   const [brandModelOpen, setBrandModelOpen] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(false);
   const [carListingOpen, setCarListingOpen] = useState(false);
   const [rentalTransactionOpen, setRentalTransactionOpen] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(true);
-  const [activePage, setActivePage] = useState("dashboard");
+  const [adminName, setAdminName] = useState('');
 
   useEffect(() => {
     document.body.classList.add("hide-footer");
@@ -38,20 +43,44 @@ const AdminDashboard = () => {
     };
   }, []);
 
+  useEffect(() => {
+    axios.get('http://localhost:3001/api/admin/profile')
+      .then(res => {
+        const { firstName, lastName } = res.data;
+        setAdminName(`${firstName} ${lastName}`);
+      })
+      .catch(err => {
+        console.error('Failed to fetch admin profile:', err);
+        setAdminName('Administrator'); // fallback
+      });
+  }, []);
   
+useEffect(() => {
+  const isLoggedIn = localStorage.getItem('adminToken');
+  if (!isLoggedIn) {
+    navigate('/');
+  }
+}, []);
+
+
+
+const handleLogout = () => {
+  localStorage.removeItem('adminToken');
+  navigate('/');
+};
 
   return (
-    <div className="d-flex vh-100 font-sans" >
+    <div className="d-flex vh-100 font-sans">
       {/* Sidebar */}
-      <div className={`sidebar border-end ${sidebarVisible ? "" : "sidebar-hidden"}`} >
-        
+      <div className={`sidebar border-end ${sidebarVisible ? "" : "sidebar-hidden"}`}>
         <div className="sidebar-header fw-bold fs-4 p-3 text-white">
           <Link to="/admin-dashboard">
             <img src="/FGSWHITE.png" alt="FGS Logo" id="admin-logo-img" />
           </Link>
         </div>
+
         <nav className="nav flex-column px-2" style={{ backgroundColor: "#046333", color: "white" }}>
-          <NavItem label="Dashboard" icon={<FaTachometerAlt />} to="/admin-dashboard" active />
+          <NavItem label="Dashboard" icon={<FaTachometerAlt />} to="/admin-dashboard" />
 
           {/* Dropdowns */}
           <DropdownSection
@@ -60,57 +89,67 @@ const AdminDashboard = () => {
             icon={<FaUserCog />}
             label="Admin"
             items={[
-              { icon: <FaUsers />, label: "Admin Users List",to: "/users-list"   },
-              { icon: <FaKey />, label: "Manage Profile", to: "/manage-profile" },
-              { icon: <FaCogs />, label: "Settings", to: "/admin-settings" },
-        
-              { icon: <FaBullhorn />, label: "Advertisement Update", to: "/ad-update" },
-              // { icon: <FaSitemap />, label: "Sitemap Creation", to: "/sitemap" },
+              { icon: <FaKey />, label: "Manage Profile", to: "/admin-profile-management" },
+              // { icon: <FaCogs />, label: "Settings", to: "/admin-settings" },
+              
+            ]}
+          />
+          {/* Dropdowns */}
+          <DropdownSection
+            isOpen={usersOpen}
+            toggle={() => setusersOpen(!usersOpen)}
+            icon={<FaUserCog />}
+            label="Passengers"
+            items={[
+              { icon: <FaKey />, label: "Manage Passengers", to: "/passenger-list" },
+              // { icon: <FaCogs />, label: "Add Users", to: "/user-list" },
+              
             ]}
           />
 
-          <DropdownSection
-            isOpen={subAdminOpen}
-            toggle={() => setSubAdminOpen(!subAdminOpen)}
-            icon={<BsPerson />}
-            label="Sub Admin"
-            items={[
-              { icon: <FaTachometerAlt />, label: "Dashboard", to: "/sub-admin-dashboard" },
-              { icon: <FaUsers />, label: "Sub Admin List", to: "/sub-admin-list" },
-              { icon: <FaUserCog />, label: "Add New Sub-Admin", to: "/add-sub-admin" },
-            ]}
-          />
+<Link
+  to="/bookings-management"
+  className="d-flex align-items-center gap-2 px-3 py-2 rounded mb-1 text-white"
+  style={{ textDecoration: "none", fontSize: 20 }}
+>
+  
+  <GiCarKey /><span>Bookings</span>
+</Link>
+
+
+<DropdownSection
+  isOpen={newsOpen}
+  toggle={() => setnewsOpen(!newsOpen)}
+  icon={<FaBullhorn />}  // Using bullhorn icon for news
+  label="News"
+  items={[
+    
+    { icon: <FaNewspaper />, label: "Manage News", to: "/manage-news" },
+    // { icon: <FaUserCog />, label: "Add News", to: "/add-news" },
+    
+  ]}
+/>
+
 
           <Link
-            to="/advertisement"
+            to="/advertisement-management"
             className="d-flex align-items-center gap-2 px-3 py-2 rounded mb-1 text-white"
             style={{ textDecoration: "none", fontSize: 20 }}
           >
-            <BsBuilding />
+            <FaBullhorn />
             <span>Advertisement</span>
           </Link>
 
-          <DropdownSection
-            isOpen={passengerOpen}
-            toggle={() => setPassengerOpen(!passengerOpen)}
-            icon={<FaUsers />}
-            label="Passenger"
-            items={[
-              { icon: <FaTachometerAlt />, label: "Dashboard", to: "/passenger-dashboard" },
-              { icon: <FaUsers />, label: "Passenger List", to: "/passenger-list" },
-              { icon: <FaUserCog />, label: "Add New Passenger", to: "/add-passenger" },
-              { icon: <FaEnvelope />, label: "Export Passenger List", to: "/export-passenger-list" },
-            ]}
-          />
+         
 
           <DropdownSection
             isOpen={brandModelOpen}
             toggle={() => setBrandModelOpen(!brandModelOpen)}
             icon={<GiCarWheel />}
-            label="Brand / Model"
+            label="Car Brand"
             items={[
-              { icon: <BsBuilding />, label: "Brand List", to: "/brand-list" },
-              { icon: <MdListAlt />, label: "Models", to: "/models" },
+              { icon: <BsBuilding />, label: "Car Brand List", to: "/car-brand-management" },
+             
             ]}
           />
 
@@ -120,8 +159,8 @@ const AdminDashboard = () => {
             icon={<BsGearFill />}
             label="Featured Cars"
             items={[
-              { icon: <MdListAlt />, label: "Featured Car Types", to: "/features-types" },
-              { icon: <FaUserCog />, label: "Add Featured Car", to: "/add-features" },
+              { icon: <MdListAlt />, label: "Featured Cars", to: "/featured-cars" },
+              
             ]}
           />
 
@@ -131,25 +170,13 @@ const AdminDashboard = () => {
             icon={<MdListAlt />}
             label="Car Listing"
             items={[
-              { icon: <FaTachometerAlt />, label: "Dashboard", to: "/car-dashboard" },
-              { icon: <FaCar />, label: "Car List", to: "/car-list" },
-              { icon: <FaUserCog />, label: "Add New Cars", to: "/add-car" },
-              { icon: <FaEnvelope />, label: "Export Cars List", to: "/export-car-list" },
+          
+              { icon: <FaCar />, label: "Manage Cars", to: "/cars-management" },
+             
             ]}
           />
 
-          <DropdownSection
-            isOpen={rentalTransactionOpen}
-            toggle={() => setRentalTransactionOpen(!rentalTransactionOpen)}
-            icon={<GiCarKey />}
-            label="Rental Transaction"
-            items={[
-              { icon: <FaTachometerAlt />, label: "Successful Payment", to: "/successful-payment" },
-              { icon: <FaTachometerAlt />, label: "Failed Payment", to: "/failed-payment" },
-              { icon: <FaTachometerAlt />, label: "Rental Listing Payment", to: "/rental-listing-payment" },
-              { icon: <FaTachometerAlt />, label: "Receivables & Payable", to: "/receivables-payable" },
-            ]}
-          />
+        
 
           <Link
             to="/settings"
@@ -161,54 +188,112 @@ const AdminDashboard = () => {
           </Link>
         </nav>
       </div>
-
+     
       {/* Main content area */}
-      <div className="flex-grow-1 bg-white overflow-auto">
+      <div className="flex-grow-1  overflow-auto" >
         {/* Header */}
-        <div className="d-flex justify-content-between align-items-center border-bottom px-4 py-2 shadow-sm">
-          <div className="d-flex align-items-center gap-4">
-            <FiMenu
-              className="fs-4"
-              style={{ cursor: "pointer" }}
-              onClick={() => setSidebarVisible(!sidebarVisible)}
-            />
-           
-          </div>
-          <div className="d-flex align-items-center gap-3">
-            <input
-              type="text"
-              placeholder="Type in to Search..."
-              className="form-control form-control-sm"
-              style={{ width: "220px" }}
-            />
-            <div className="d-flex align-items-center gap-2">
-              <img src="https://i.pravatar.cc/32" alt="Admin" className="rounded-circle" />
-              <span className="small fw-medium">Administrator</span>
-            </div>
+        
+        <div
+    className="d-flex justify-content-between align-items-center border-bottom px-4 py-2 shadow-sm position-fixed w-100"
+    style={{ top: 0, zIndex: 1000 }} id="maincontent"
+  >
+    {/* <div className="d-flex align-items-center gap-4">
+      <FiMenu
+        className="fs-4"
+        style={{ cursor: "pointer" }}
+        onClick={() => setSidebarVisible(!sidebarVisible)}
+      />
+    </div> */}
+
+          <div
+  className="d-flex align-items-center gap-3"
+  style={{
+    position: "fixed",
+    top: "1px",
+    right: "10px",
+    zIndex: 1000,
+    backgroundColor: "#fff",
+    padding: "6px 10px",
+    borderRadius: "8px",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+  }}
+>
+<GlobalSearch />
+
+  <div class="dropdown">
+  <div class="d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown">
+  Welcome
+  <span className="small fw-medium">{adminName}</span>
+  </div>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item" href="admin-profile-management">Profile</a></li>
+    <li><a class="dropdown-item" href="/settings">Settings</a></li>
+    <li><hr class="dropdown-divider"></hr> </li>
+    <li>
+  <button className="dropdown-item" onClick={handleLogout}>
+    Logout
+  </button>
+</li>
+
+  </ul>
+</div>
+
+
+
+
+
           </div>
         </div>
+
+       
 
         {/* Main dashboard content */}
         <div className="p-4">
-          {activePage === "adminUsersList" ? (
-            <AdminUsersList />
-          ) : (
-            <>
-             
-            </>
-          )}
+          {/* You can add other dashboard content here */}
         </div>
+
+      {/* Footer */}
+<div
+  className="text-center py-3"
+  style={{
+    
+    position: "fixed",
+    bottom: -17,
+    width: "100%",
+    zIndex: 1000,
+  }}
+  id="dev"
+>
+<div className="developer-credit" style={{ width: '100%', textAlign: 'center', marginTop: '30px' }}>
+  <img
+    src="imigongo.jpg"
+    alt="Imigongo Decoration"
+    style={{
+      width: '100%',
+      maxWidth: '2000px',
+      height: '12px',
+      display: 'block',
+      marginLeft: '-1px',
+    }}
+  />
+</div>
+
+  
+</div>
+
+
       </div>
+      
     </div>
+    
+    
   );
 };
 
-const NavItem = ({ icon, label, to, active }) => (
+const NavItem = ({ icon, label, to }) => (
   <Link
     to={to}
-    className={`d-flex align-items-center gap-2 px-3 py-2 rounded mb-1 ${
-      active ? "bg-white-light fw-bold text-white" : "text-secondary"
-    }`}
+    className="d-flex align-items-center gap-2 px-3 py-2 rounded mb-1 text-white"
     style={{ textDecoration: "none" }}
   >
     {icon && <span>{icon}</span>}
@@ -259,67 +344,5 @@ const DropdownItem = ({ icon, label, to }) => (
   </Link>
 );
 
-const StatCard = ({ title, value, sub, icon, bgColor }) => (
-  <div className="p-3 rounded shadow-sm" style={{ backgroundColor: bgColor }}>
-    <div className="d-flex align-items-center gap-3 mb-2">
-      <div className="fs-4 text-white">{icon}</div>
-      <div className="flex-grow-1">
-        <h6 className="mb-0 text-dark">{title}</h6>
-        <h4 className="mb-0 fw-bold">{value}</h4>
-      </div>
-    </div>
-    <small className="text-muted">{sub}</small>
-  </div>
-);
-
-const SocialCard = ({ icon, label, users, bgColor }) => (
-  <div className="p-3 rounded shadow-sm text-center" style={{ backgroundColor: bgColor }}>
-    <div className="fs-4 text-white mb-2">{icon}</div>
-    <h6 className="mb-1">{label}</h6>
-    <small className="text-muted">{users}</small>
-  </div>
-);
-
-const AdminUsersList = () => {
-  const [users, setUsers] = useState([]);
-
-  useEffect(() => {
-    // Replace this with API fetch later
-    const data = [
-      { id: 1, name: "John Doe", email: "john@example.com", role: "Super Admin" },
-      { id: 2, name: "Jane Smith", email: "jane@example.com", role: "Admin" },
-      { id: 3, name: "Bob Johnson", email: "bob@example.com", role: "Editor" },
-    ];
-    setUsers(data);
-  }, []);
-
-  return (
-    <div>
-      <h2 className="fw-bold mb-4">Admin Users List</h2>
-      <div className="table-responsive">
-        <table className="table table-striped">
-          <thead className="table-dark">
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((admin) => (
-              <tr key={admin.id}>
-                <td>{admin.id}</td>
-                <td>{admin.name}</td>
-                <td>{admin.email}</td>
-                <td>{admin.role}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-};
 
 export default AdminDashboard;

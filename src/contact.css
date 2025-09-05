@@ -1,14 +1,68 @@
 .contact-page {
-    background-color: #f9f9f9;
+    background-color: #eeecec;
+    
     min-height: 100vh;
     font-family: Arial, Helvetica, sans-serif;
+    margin-top: 10px;
   }
+  @keyframes ring {
+    0% { transform: rotate(0deg); }
+    10% { transform: rotate(15deg); }
+    20% { transform: rotate(-10deg); }
+    30% { transform: rotate(15deg); }
+    40% { transform: rotate(-10deg); }
+    50% { transform: rotate(0deg); }
+    100% { transform: rotate(0deg); }
+  }
+  
+  .bell-icon {
+    animation: ring 1.5s ease-in-out infinite;
+    transform-origin: 70% 20%; /* pivot near top right of bell */
+  }
+  
   
   .contact-card {
     width: 100%;
     max-width: 300px;
+    border-color: #8dc73f;
   }
   
+  /* Border color for all input fields and textarea */
+input[type="text"],
+input[type="email"],
+textarea {
+  border: 2px solid #8dc73f !important;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+/* On focus, make the border a bit stronger */
+input[type="text"]:focus,
+input[type="email"]:focus,
+textarea:focus {
+  border-color: #6ba52e;
+  box-shadow: 0 0 5px #6ba52e;
+}
+
+/* Checkbox border color */
+.form-check-input {
+  border: 2px solid #8dc73f;
+  outline: none;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+/* When checkbox is checked, fill color */
+.form-check-input:checked {
+  background-color: #8dc73f;
+  border-color: #8dc73f;
+}
+
+/* Optional: on focus for checkbox */
+.form-check-input:focus {
+  border-color: #6ba52e;
+  box-shadow: 0 0 5px #6ba52e;
+}
+
   .icon-box {
     width: 60px;
     height: 60px;
